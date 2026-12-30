@@ -181,6 +181,17 @@ describe("custom error paths", () => {
 });
 
 describe("superRefine functionality", () => {
+  test("addIssue keeps the input from each parse when an issue is reused", () => {
+    const issue = { code: "custom", message: "taken" } as const;
+    const schema = z.string().superRefine((_, ctx) => ctx.addIssue(issue));
+
+    for (const input of ["first", "second"]) {
+      const result = schema.safeParse(input, { reportInput: true });
+      expect(result.error?.issues[0]?.input).toBe(input);
+    }
+    expect(issue).toEqual({ code: "custom", message: "taken" });
+  });
+
   test("should support multiple validation rules", () => {
     const Strings = z.array(z.string()).superRefine((val, ctx) => {
       if (val.length > 3) {

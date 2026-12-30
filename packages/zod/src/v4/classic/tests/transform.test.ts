@@ -1,6 +1,14 @@
 import { expect, expectTypeOf, test } from "vitest";
 import * as z from "zod/v4";
 
+test("transform accepts a frozen issue with an explicit input", () => {
+  const issue = Object.freeze({ code: "custom", input: undefined } as const);
+  const schema = z.string().transform((_, ctx) => ctx.addIssue(issue));
+
+  const result = schema.safeParse("value", { reportInput: true });
+  expect(result.error?.issues[0]).toHaveProperty("input", undefined);
+});
+
 test("transform ctx.addIssue with parse", () => {
   const strs = ["foo", "bar"];
   const schema = z.string().transform((data, ctx) => {
